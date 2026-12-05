@@ -1,11 +1,39 @@
-import Image from "next/image";
-import Link from "next/link";
-import { CarFront } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { getPublishedVehicles,formatMoney } from "@/lib/vehicles";
-export const revalidate=60;
-export default async function VehiclesPage(){
- const vehicles=await getPublishedVehicles();
- return <><SiteHeader/><main className="mx-auto min-h-[65vh] max-w-7xl px-5 py-12 lg:px-8"><p className="text-xs font-bold uppercase tracking-[.25em] text-[#e51d2d]">Stock GF</p><h1 className="mt-2 text-4xl font-black">Vehículos disponibles</h1><p className="mt-3 max-w-2xl text-muted-foreground">Explorá las unidades publicadas y consultá por financiación, permutas y disponibilidad.</p>{vehicles.length?<div className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">{vehicles.map(v=><Link key={v.id} href={`/vehiculos/${v.slug}`} className="overflow-hidden rounded-2xl border bg-card transition hover:shadow-lg"><div className="relative aspect-[16/10] bg-muted">{v.cover_image_url?<Image src={v.cover_image_url} alt={v.title} fill className="object-cover"/>:<div className="flex h-full items-center justify-center"><CarFront className="size-16 text-muted-foreground/30"/></div>}</div><div className="p-5"><p className="text-xs font-bold uppercase text-[#e51d2d]">{v.brand?.name??"Multimarca"} · {v.year}</p><h2 className="mt-2 text-xl font-extrabold">{v.title}</h2><p className="mt-3 text-2xl font-black">{formatMoney(v.price)}</p><p className="mt-2 text-sm text-muted-foreground">{v.mileage_km.toLocaleString("es-AR")} km · {v.transmission} · {v.fuel}</p></div></Link>)}</div>:<div className="mt-10 rounded-2xl border border-dashed p-12 text-center"><CarFront className="mx-auto size-12 text-muted-foreground"/><p className="mt-4 font-semibold">No hay vehículos publicados en este momento.</p></div>}</main><SiteFooter/></>;
+import { VehiclesCatalog } from "@/components/public/vehicles-catalog";
+import { getPublishedVehicles } from "@/lib/vehicles";
+
+export const revalidate = 60;
+
+export default async function VehiclesPage() {
+  const vehicles = await getPublishedVehicles();
+
+  return (
+    <>
+      <SiteHeader />
+      <main>
+        <section className="relative overflow-hidden bg-secondary px-5 py-12 sm:py-16 lg:py-20">
+          <div className="mx-auto flex max-w-7xl flex-col justify-between gap-10 lg:flex-row lg:items-end lg:px-8">
+            <div className="max-w-3xl">
+              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.24em] text-primary">
+                <span className="size-2 rounded-full bg-primary" /> GF Multimarcas · Formosa
+              </p>
+              <h1 className="mt-5 text-balance text-4xl font-black tracking-tight sm:text-6xl">
+                Encontrá tu próximo <span className="text-primary">vehículo.</span>
+              </h1>
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                Unidades seleccionadas, información clara y atención personalizada. Explorá el stock y consultanos por financiación o permuta.
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-4 border-t border-border pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              <span className="font-serif text-5xl font-bold">{vehicles.length}</span>
+              <span className="max-w-28 text-sm leading-relaxed text-muted-foreground">unidades en stock para descubrir</span>
+            </div>
+          </div>
+        </section>
+        <VehiclesCatalog vehicles={vehicles} />
+      </main>
+      <SiteFooter />
+    </>
+  );
 }
