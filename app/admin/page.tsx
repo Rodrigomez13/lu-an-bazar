@@ -1,0 +1,18 @@
+import Link from "next/link";
+import { CarFront,ClipboardList,CalendarDays,TrendingUp,ArrowUpRight,Settings } from "lucide-react";
+import { AdminModuleShell } from "@/components/admin/admin-module-shell";
+import { getAdminVehicles,getVehicleLeads,formatMoney } from "@/lib/vehicles";
+import { createAdminSupabaseClient } from "@/lib/supabase/clients";
+import { isSupabaseAdminConfigured } from "@/lib/supabase/config";
+export const dynamic="force-dynamic";
+export default async function AdminDashboard(){
+ const [vehicles,leads]=await Promise.all([getAdminVehicles(),getVehicleLeads()]);
+ let sales:any[]=[];
+ if(isSupabaseAdminConfigured()){const {data}=await createAdminSupabaseClient().from("vehicle_sales").select("sale_price,sold_at").order("sold_at",{ascending:false}).limit(20);sales=data??[];}
+ const available=vehicles.filter(v=>v.status==="available").length;
+ const published=vehicles.filter(v=>v.published).length;
+ const pending=leads.filter((l:any)=>["new","contacted","qualified","visit_scheduled","negotiating"].includes(l.status)).length;
+ const revenue=sales.reduce((s,x)=>s+Number(x.sale_price),0);
+ const stats=[["Unidades en stock",available,CarFront],["Vehículos publicados",published,TrendingUp],["Consultas activas",pending,ClipboardList],["Ventas registradas",sales.length,CalendarDays]];
+ return <AdminModuleShell activePath="/admin" eyebrow="Panel de control" title="GF Multimarcas" description="Resumen comercial de inventario, consultas y operaciones."><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map(([label,value,Icon]:any)=><div key={label} className="rounded-2xl border bg-card p-5"><Icon className="size-5 text-[#e51d2d]"/><p className="mt-4 text-sm text-muted-foreground">{label}</p><p className="mt-1 text-3xl font-black">{value}</p></div>)}</div><div className="mt-6 grid gap-5 lg:grid-cols-[1.2fr_.8fr]"><section className="rounded-2xl border bg-card p-5"><div className="flex items-center justify-between"><h2 className="text-xl font-extrabold">Últimas consultas</h2><Link className="text-sm font-semibold text-[#e51d2d]" href="/admin/clientes">Ver todas</Link></div><div className="mt-4 divide-y">{leads.slice(0,6).map((l:any)=><div key={l.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-bold">{l.full_name}</p><p className="text-xs text-muted-foreground">{l.vehicle?.title??"Consulta general"} · {l.phone}</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{l.status}</span></div>)}{!leads.length&&<p className="py-8 text-center text-sm text-muted-foreground">Todavía no ingresaron consultas.</p>}</div></section><section className="rounded-2xl border bg-card p-5"><h2 className="text-xl font-extrabold">Accesos rápidos</h2><div className="mt-4 grid gap-3">{[[CarFront,"Administrar vehículos","/admin/vehiculos"],[ClipboardList,"Seguimiento de consultas","/admin/clientes"],[CalendarDays,"Agenda de visitas","/admin/agenda"],[Settings,"Configuración","/admin/sistema/configuracion"]].map(([I,t,h]:any)=>{const Icon=I;return <Link key={h} href={h} className="flex items-center justify-between rounded-xl border p-4 transition hover:border-[#e51d2d]"><span className="flex items-center gap-3 font-semibold"><Icon className="size-5 text-[#e51d2d]"/>{t}</span><ArrowUpRight className="size-4 text-muted-foreground"/></Link>})}</div><div className="mt-5 rounded-xl bg-[#11151b] p-5 text-white"><p className="text-xs uppercase tracking-wider text-white/50">Facturación registrada</p><p className="mt-2 text-2xl font-black">{formatMoney(revenue)}</p><p className="mt-1 text-xs text-white/50">Suma de ventas cargadas en el sistema</p></div></section></div></AdminModuleShell>;
+}
