@@ -1,4 +1,47 @@
 import Link from "next/link";
-import { MapPin,MessageCircle } from "lucide-react";
-import { business,whatsappUrl } from "@/lib/business";
-export function SiteFooter(){return <footer id="contacto" className="bg-[#080a0e] text-white"><div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 md:grid-cols-3 lg:px-8"><div><p className="text-2xl font-black italic text-[#ed1c2e]">GF MULTIMARCAS</p><p className="mt-3 max-w-sm text-sm text-white/55">Compra, venta y permuta de vehículos. Encontrá tu próximo auto con atención personalizada.</p></div><div><p className="font-bold">Navegación</p><div className="mt-3 flex flex-col gap-2 text-sm text-white/60"><Link href="/">Inicio</Link><Link href="/vehiculos">Vehículos disponibles</Link><a href="/#permutas">Permutas</a></div></div><div><p className="font-bold">Contacto</p><p className="mt-3 flex items-center gap-2 text-sm text-white/60"><MapPin className="size-4"/> {business.address}</p><a className="mt-3 flex items-center gap-2 text-sm text-white/60 hover:text-white" href={whatsappUrl()} target="_blank" rel="noreferrer"><MessageCircle className="size-4"/> {business.phoneDisplay}</a></div></div><div className="border-t border-white/10 px-5 py-4 text-center text-xs text-white/35">© 2026 GF Multimarcas · <Link href="/ingresar">Acceso administrativo</Link></div></footer>}
+import { ArrowUpRight, MapPin, MessageCircle } from "lucide-react";
+import { business, mapsUrl, whatsappUrl } from "@/lib/business";
+
+const footerLinks = [
+  ["Inicio", "/"],
+  ["Vehículos disponibles", "/vehiculos"],
+  ["Permutas", "/#permutas"],
+  ["Financiación", "/#financiacion"],
+  ["Cómo comprar", "/#como-comprar"],
+  ["Privacidad", "/privacidad"],
+];
+
+export function SiteFooter() {
+  return (
+    <footer id="pie" className="bg-muted text-foreground">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 md:grid-cols-[1.2fr_.8fr_1fr] lg:px-8 lg:py-16">
+        <div>
+          <Link href="/" className="text-xl font-black tracking-[.14em]">GF MULTIMARCAS</Link>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-foreground/65">
+            Compra, venta y permuta de vehículos en Formosa. Encontrá tu próximo auto con atención personalizada.
+          </p>
+        </div>
+        <nav aria-label="Enlaces del pie de página">
+          <p className="font-bold">Explorá</p>
+          <ul className="mt-4 flex flex-col gap-3 text-sm text-foreground/65">
+            {footerLinks.map(([label, href]) => <li key={label}><Link className="transition-colors hover:text-foreground" href={href}>{label}</Link></li>)}
+          </ul>
+        </nav>
+        <div>
+          <p className="font-bold">Hablemos</p>
+          <a className="mt-4 flex items-start gap-3 text-sm leading-relaxed text-foreground/65 transition-colors hover:text-foreground" href={mapsUrl} target="_blank" rel="noreferrer">
+            <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <span>{business.address}<ArrowUpRight aria-hidden="true" className="ml-1 inline size-3" /></span>
+          </a>
+          <a className="mt-4 flex items-center gap-3 text-sm text-foreground/65 transition-colors hover:text-foreground" href={whatsappUrl()} target="_blank" rel="noreferrer">
+            <MessageCircle aria-hidden="true" className="size-4 shrink-0" /> {business.phoneDisplay}
+          </a>
+          <p className="mt-3 text-xs text-foreground/45">Consultas y coordinación de visitas por WhatsApp.</p>
+        </div>
+      </div>
+      <div className="border-t border-foreground/15 px-5 py-4 text-center text-xs text-foreground/45">
+        © {new Date().getFullYear()} GF Multimarcas · <Link className="transition-colors hover:text-foreground" href="/ingresar">Acceso administrativo</Link>
+      </div>
+    </footer>
+  );
+}
