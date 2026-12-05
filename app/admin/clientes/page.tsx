@@ -1,15 +1,3 @@
-import { CustomerManager } from "@/components/admin/customer-manager";
-import { getBazarCustomers } from "@/lib/customers";
-import { isSupabaseAdminConfigured } from "@/lib/supabase/config";
-
-export const dynamic = "force-dynamic";
-
-export default async function AdminCustomersPage() {
-  const customers = await getBazarCustomers();
-  return (
-    <CustomerManager
-      initialCustomers={customers}
-      databaseConfigured={isSupabaseAdminConfigured()}
-    />
-  );
-}
+import {AdminModuleShell,AdminSetupNotice} from "@/components/admin/admin-module-shell";import {getVehicleLeads} from "@/lib/vehicles";import {isSupabaseAdminConfigured} from "@/lib/supabase/config";import {LeadManager} from "@/components/admin/lead-manager";
+export const dynamic="force-dynamic";
+export default async function LeadsPage(){const leads=await getVehicleLeads();return <AdminModuleShell activePath="/admin/clientes" eyebrow="Ventas" title="Consultas de clientes" description="Contactos recibidos desde la web y seguimiento comercial."><AdminSetupNotice message={!isSupabaseAdminConfigured()?"Falta SUPABASE_SECRET_KEY en Vercel.":undefined}/><LeadManager initial={leads}/></AdminModuleShell>}
